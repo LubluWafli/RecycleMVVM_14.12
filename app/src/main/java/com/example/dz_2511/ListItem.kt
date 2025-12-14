@@ -6,8 +6,3 @@ data class ListItem(
     val type: ItemType,
     val description: String = "Описание..."
 )
-
-enum class ItemType {
-    NUMBER,
-    IMAGE
-}

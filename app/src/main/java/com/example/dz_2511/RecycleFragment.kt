@@ -6,24 +6,23 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.example.dz_2511.databinding.FragmentRecycleBinding
 
+class RecycleFragment : Fragment(), ListAdapter.OnItemClickListener {
 
-class RecycleFragment : Fragment(),
-    ListAdapter.OnItemClickListener{
     private var _binding: FragmentRecycleBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: ListAdapter
+    private val viewModel: ListViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentRecycleBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -31,51 +30,30 @@ class RecycleFragment : Fragment(),
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        recyclerView = binding.recyclerView
-
         adapter = ListAdapter()
-
         adapter.setOnItemClickListener(this)
 
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = adapter
+        binding.recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        binding.recyclerView.adapter = adapter
 
-        initInitialData()
+        viewModel.items.observe(viewLifecycleOwner) { items ->
+            adapter.setItems(items)
+        }
 
         binding.fab.setOnClickListener {
-            adapter.addNumberItem()
-            recyclerView.smoothScrollToPosition(adapter.itemCount - 1)
+            viewModel.addNumberItem()
+            binding.recyclerView.smoothScrollToPosition(adapter.itemCount - 1)
         }
     }
-
-    private fun initInitialData() {
-        val items = mutableListOf<ListItem>()
-
-        for (i in 1..10) {
-            items.add(ListItem(
-                id = i,
-                title = "Предмет $i",
-                type = ItemType.NUMBER,
-                description = ""
-            ))
-        }
-
-        for (i in 11..20) {
-            items.add(ListItem(
-                id = i,
-                title = "Предмет $i",
-                type = ItemType.IMAGE,
-                description = ""
-            ))
-        }
-
-        adapter.setItems(items)
-    }
-
 
     override fun onItemClick(position: Int, item: ListItem, currentDescription: String) {
         showSimpleDescriptionEdit(position, currentDescription)
     }
+
+    override fun onTitleClick(position: Int, item: ListItem, currentTitle: String) {
+        showSimpleRenameDialog(position, currentTitle)
+    }
+
     private fun showSimpleRenameDialog(position: Int, currentTitle: String) {
         val editText = android.widget.EditText(requireContext()).apply {
             setText(currentTitle)
@@ -89,7 +67,7 @@ class RecycleFragment : Fragment(),
             .setPositiveButton("Сохранить") { _, _ ->
                 val newTitle = editText.text.toString().trim()
                 if (newTitle.isNotEmpty()) {
-                    adapter.updateItemTitle(position, newTitle)
+                    viewModel.updateItemTitle(position, newTitle)
                     Toast.makeText(
                         requireContext(),
                         "Переименовано: $newTitle",
@@ -114,8 +92,7 @@ class RecycleFragment : Fragment(),
             .setView(editText)
             .setPositiveButton("Сохранить") { _, _ ->
                 val newDescription = editText.text.toString().trim()
-                adapter.updateItemDescription(position, newDescription)
-
+                viewModel.updateItemDescription(position, newDescription)
                 Toast.makeText(
                     requireContext(),
                     "Описание обновлено",
@@ -124,13 +101,13 @@ class RecycleFragment : Fragment(),
             }
             .setNegativeButton("Отмена", null)
             .setNeutralButton("Очистить") { _, _ ->
-                adapter.updateItemDescription(position, "")
+                viewModel.clearItemDescription(position)
             }
             .show()
     }
 
-    override fun onTitleClick(position: Int, item: ListItem, currentTitle: String) {
-        showSimpleRenameDialog(position, currentTitle)
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
-
 }

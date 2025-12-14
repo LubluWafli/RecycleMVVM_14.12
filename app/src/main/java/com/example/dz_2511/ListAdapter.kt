@@ -1,6 +1,5 @@
 package com.example.dz_2511
 
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,7 +14,7 @@ class ListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         private const val TYPE_IMAGE = 2
     }
 
-    private val items = mutableListOf<ListItem>()
+    private var items: List<ListItem> = emptyList()
 
     interface OnItemClickListener {
         fun onItemClick(position: Int, item: ListItem, currentDescription: String)
@@ -30,7 +29,6 @@ class ListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     class NumberViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val tvTitle: TextView = itemView.findViewById(R.id.tvTitle)
-
         val tvDescription: TextView = itemView.findViewById(R.id.tvDescription)
     }
 
@@ -40,44 +38,8 @@ class ListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         val tvDescription: TextView = itemView.findViewById(R.id.tvDescription)
     }
 
-    fun updateItemTitle(position: Int, newTitle: String) {
-        if (position in 0 until items.size) {
-            val oldItem = items[position]
-            val updatedItem = oldItem.copy(title = newTitle)
-            items[position] = updatedItem
-            notifyItemChanged(position)
-        }
-    }
-
-    fun updateItemDescription(position: Int, newDescription: String) {
-        if (position in 0 until items.size) {
-            val oldItem = items[position]
-            val updatedItem = oldItem.copy(description = newDescription)
-            Log.d("description", newDescription)
-            items[position] = updatedItem
-            notifyItemChanged(position)
-        }
-    }
-
-    fun addItem(item: ListItem) {
-        items.add(item)
-        notifyItemInserted(items.size - 1)
-    }
-
-    fun addNumberItem() {
-        val newId = items.size + 1
-        val newItem = ListItem(
-            id = newId,
-            title = "Предмет $newId (добавлен)",
-            type = ItemType.NUMBER
-        )
-        addItem(newItem)
-
-    }
-
     fun setItems(newItems: List<ListItem>) {
-        items.clear()
-        items.addAll(newItems)
+        items = newItems
         notifyDataSetChanged()
     }
 
@@ -103,10 +65,7 @@ class ListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
         when (holder) {
             is NumberViewHolder -> {
                 holder.tvTitle.text = item.title
-                holder.tvDescription.text = item.description
-                if (item.description.isEmpty()) {
-                    holder.tvDescription.text = "Описание..."
-                }
+                holder.tvDescription.text = if (item.description.isEmpty()) "Описание..." else item.description
 
                 holder.itemView.setOnClickListener {
                     itemClickListener?.onItemClick(position, item, item.description)
@@ -118,10 +77,7 @@ class ListAdapter : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             }
             is ImageViewHolder -> {
                 holder.tvTitle.text = item.title
-                holder.tvDescription.text = item.description
-                if (item.description.isEmpty()) {
-                    holder.tvDescription.text = "Описание..."
-                }
+                holder.tvDescription.text = if (item.description.isEmpty()) "Описание..." else item.description
 
                 holder.itemView.setOnClickListener {
                     itemClickListener?.onItemClick(position, item, item.description)
